@@ -2,7 +2,7 @@
 
 ## 목적과 전제
 
-- **검증 대상**: `NecrassRs` (workspace `0.5.3` 기준) + `solid-relay` PR #88 (Solid 2.0.0 지원)
+- **검증 대상**: `NecrassRs` (workspace `0.5.4` 기준) + `solid-relay` PR #88 (Solid 2.0.0 지원)
 - **도메인**: 멀티테넌트 팀 이슈 트래커 (Workspace, Project, Issue, Timeline, Label, 실시간 보드)
 - **핵심 목표**: 완성된 클론 앱 제작이 아니라, 실제 GraphQL 프로덕트를 만들면서 **두 라이브러리의 결함, 설계 공백, DX 마찰을 의도적으로 드러내고 재현 가능한 근거로 기록**하는 것
 - **상태 표기**:
