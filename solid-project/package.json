@@ -18,18 +18,23 @@
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
     "@testing-library/jest-dom": "^7.0.1",
+    "@types/relay-runtime": "^20.1.1",
     "eslint-plugin-solid": "~0.20.1",
     "filesystem-routing": "0.5.0",
     "jsdom": "^31.3.0",
     "oxlint": "~1.92.0",
+    "relay-compiler": "^20.1.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
+    "vite-plugin-cjs-interop": "^4.1.2",
+    "vite-plugin-relay-lite": "^0.12.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.6",
+    "relay-runtime": "^20.1.1",
     "solid-js": "^2.0.6",
     "solid-relay": "https://pkg.pr.new/solid-relay@88"
   }
