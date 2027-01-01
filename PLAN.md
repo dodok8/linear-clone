@@ -9,6 +9,26 @@
   - `[ ]` 미실행
   - `[x]` 통과 (예상대로 동작)
   - `[!]` 결함·제약·DX 마찰 발견 (하단 개선점 로그에 기록)
+- **로그 ID 규칙**:
+  - `nr-###`: `NecrassRs`
+  - `rd-###`: `Reed`
+  - `sr-###`: `solid-relay`
+  - `s2-###`: `Solid 2.0` (`@solidjs/*`, `filesystem-routing` 등)
+
+---
+
+## Linear Clone 구현 로드맵 (기능 중심 진행 순서)
+
+각 Phase는 **실제 Linear 클론 화면과 백엔드 기능을 구현**하면서, 해당 기능에 맞물린 `NecrassRs`·`solid-relay` 검증 항목을 자연스럽게 소화하는 순서로 진행합니다.
+
+| Phase | 만들 Linear 기능·화면 | 핵심 백엔드/프론트 산출물 | 함께 검증되는 라이브러리 영역 |
+| --- | --- | --- | --- |
+| **Phase 0** (완료) | 환경 스모크 (`/users` 임시 폼) | Axum `5100` + CORS + Vite 프록시 + SSR 인증 전달 | 빌드, Relay Compiler, CORS, `Accept` 협상 |
+| **Phase 1** | 워크스페이스·프로젝트·이슈 목록/상세 MVP | SQLite(또는 인메모리 시드), `Node`/`Connection` 스키마, `/w/:slug/issues`, `/w/:slug/issues/:id` | `GlobalId`, 커서 페이지네이션, SSR/Hydration/Preload |
+| **Phase 2** | 멤버 권한 제어 + 이슈 생성/수정 모달 | `@requireWorkspaceMember`/`@hasRole`, `InputDirective`, `@oneOf` 조회, 부분 실패 UI | HTTP 294 Partial Success, 입력 검증·에러 매핑 |
+| **Phase 3** | 필터/검색, 칸반 보드, 댓글·타임라인 | 상태 변경·라벨·댓글 Mutation, 프로젝트별 이슈 보드, `TimelineItem` Union | 변수 변경 Pending, 낙관적 업데이트, DataLoader, Reed 한도 |
+| **Phase 4** | 실시간 보드·이슈 업데이트 | WS 또는 SSE Subscription 어댑터, `createSubscription`, 권한 회수 처리 | `necrassrs::subscribe`, 스트림 cleanup, 구독 에러 격리 |
+| **Phase 5** | 대규모 리팩터링, 첨부파일, 관측성 | `src/resolvers/*.rs` 분리, 파일 업로드 경계, `tracing` 계측 | `necrassrs-build` 동기화, Persisted Queries/`@defer` 공백 |
 
 ---
 
@@ -26,6 +46,12 @@
 ---
 
 ## Phase 1. Relay 기본 계약 & Solid 2.0 SSR / Hydration
+
+### 1.0 구현할 Linear 기능 (MVP 골격)
+- [ ] 임시 `/users` 스모크 화면을 정리하고 도메인 스키마(`Workspace`, `Project`, `Issue`, `User`, `Label`) 및 시드 데이터 저장소 구축
+- [ ] 워크스페이스 선택·사이드바 레이아웃(`/w/:slug`) 및 데모 로그인(쿠키 세션 전환) 구현
+- [ ] 이슈 목록 페이지(`/w/:slug/issues`): 커서 기반 앞/뒤 페이지네이션 UI 구현
+- [ ] 이슈 상세 페이지(`/w/:slug/issues/:id`): 링크 hover preload + SSR 직렬화 렌더링 구현
 
 ### 1.1 Global Object Identification (`Node`, `node`, `nodes`)
 - [ ] `GlobalId` 인코딩/디코딩: `local_id`에 `:`가 포함된 경우, 잘못된 포맷/알 수 없는 타입명 입력 시 에러 응답 검증
@@ -46,6 +72,11 @@
 
 ## Phase 2. HTTP 294, 권한 정책(Directives), 부분 실패(Partial Data)
 
+### 2.0 구현할 Linear 기능 (권한 & 이슈 작성)
+- [ ] 워크스페이스 멤버/역할(`ADMIN`, `MEMBER`, `GUEST`) 모델과 비공개 필드(예: 관리자 전용 메타/내부 메모) 추가
+- [ ] 이슈 생성·수정 폼 모달(제목/설명/우선순위 검증) 및 키(`ENG-12`)/ID 조회(`@oneOf`) 구현
+- [ ] 일부 필드 권한 거부 시에도 나머지 이슈 정보를 보여주는 부분 실패 UI와 에러 복구 흐름 구현
+
 ### 2.1 HTTP 294 Partial Success 실전 호환성 (핵심 위험 구역)
 - [ ] `@requireWorkspaceMember`, `@hasRole` 같은 `FieldDirective`로 일부 필드만 거부해 **HTTP 294 + `{ data, errors }`** 응답 유발
 - [ ] `solid-relay` network layer, Vite/SSR 프록시, fetch wrapper가 HTTP 294를 정상 2xx로 처리해 부분 데이터를 렌더링하는지, 아니면 에러로 던져 `Errored` 경계로 떨어뜨리는지 검증
@@ -58,6 +89,12 @@
 ---
 
 ## Phase 3. 전환(Transition), 낙관적 업데이트, Reconcile, 배칭
+
+### 3.0 구현할 Linear 기능 (필터·칸반·댓글·타임라인)
+- [ ] 이슈 목록 필터(상태·담당자·라벨)·정렬·검색 바 구현
+- [ ] 칸반 보드 상태 이동, 라벨 토글, 댓글 작성/삭제 Mutation 및 낙관적 UI 반영
+- [ ] 프로젝트별 이슈 요약 뷰(`/w/:slug/projects`)에 `DataLoader` 배칭 적용
+- [ ] 이슈 상세 하단 활동 타임라인(`Comment | StatusChanged | Assigned`) 구현
 
 ### 3.1 변수 변경과 Pending 의미론 (`solid-relay` PR #88)
 - [ ] 이슈 목록 필터/정렬/검색 변수 변경 시 이전 목록을 유지한 채 `data.pending`이 `true`로 남고 완료 후 교체되는지 검증
@@ -81,6 +118,10 @@
 
 ## Phase 4. 실시간 Subscription & Transport 경계
 
+### 4.0 구현할 Linear 기능 (실시간 협업)
+- [ ] 백엔드에 WS(`graphql-transport-ws`) 또는 SSE 어댑터 구현 및 이슈 변경/댓글 이벤트 브로드캐스트 연결
+- [ ] 칸반 보드·이슈 상세 화면에 실시간 업데이트 구독 연결 및 멤버 추방 시 차단 처리
+
 ### 4.1 Transport 어댑터 부재 마찰 검증
 - [ ] `necrassrs-axum`에 미구현된 `graphql-transport-ws`(#31) 또는 SSE(#32) 어댑터를 앱에서 직접 구현해 `necrassrs::subscribe`와 `solid-relay`의 `createSubscription` 연결
 - [ ] 브라우저 탭 종료, 라우트 이동, 컴포넌트 언마운트(`onSettled` cleanup) 시 서버 `ResponseStream`이 즉시 drop되고 외부 producer가 정리되는지 검증
@@ -92,6 +133,10 @@
 ---
 
 ## Phase 5. 스키마 진화, DX, 프로덕트 공백 평가
+
+### 5.0 구현할 Linear 기능 (확장·운영 정리)
+- [ ] 백엔드 리졸버를 `src/resolvers/*.rs` 도메인별 모듈로 분리하고 스키마 진화 작업 수행
+- [ ] 이슈 첨부파일 업로드 경로 설계·연결 및 `tracing` 스팬 계측 적용
 
 ### 5.1 대규모 SDL 동기화 (`necrassrs-build`)
 - [ ] 타입 30개 이상 + `src/resolvers/*.rs` 모듈 분리 상태에서 필드 추가/삭제/리네임 시 동기화 안정성 검증
@@ -110,11 +155,11 @@
 
 ## 발견된 개선점 로그
 
-> 검증 중 `[!]`가 발생한 항목마다 아래 형식으로 누적 기록합니다.
+> 검증 중 `[!]`가 발생한 항목이나 참고할 DX 마찰을 레이어별 ID(`nr-###`, `rd-###`, `sr-###`, `s2-###`)로 누적 기록합니다.
 
 | ID | Phase | 레이어 (`NecrassRs`/`Reed`/`solid-relay`/`Solid 2.0`) | 재현 조건 | 관측 동작 | 기대 동작 / 개선 제안 | 이슈 링크 |
 | --- | --- | --- | --- | --- | --- | --- |
-| LOG-001 | Phase 0 | `solid-relay` | `solid-project`에서 버전 지정 없이 `pnpm add relay-runtime` 및 `pnpm add -D relay-compiler @types/relay-runtime` 실행 | `relay-runtime`·`relay-compiler`가 `21.0.1`로 설치되어 `solid-relay` peer 범위(`^18.1.0 \|\| ^19 \|\| ^20`) 및 `@types/relay-runtime`(`20.1.1`)와 불일치 발생 (`^20.1.1`로 정렬해 해소, 치명적 실패는 아님) | `solid-relay`의 `relay-runtime` peer 범위 v21 호환성 확인 또는 Getting Started 설치 가이드에 호환 메이저 버전(`^20`) 명시 | - |
-| LOG-002 | Phase 0 | `solid-relay` | `solid-relay` 스킬(`references/getting-started.md`, `fragments.md`, `pagination.md`)을 Solid 2.0(`@solidjs/vite-plugin` `start`+`ssr`) 기준으로 점검 | ① `getting-started.md:128`에 SolidStart 파일명 관례(`// src/app.tsx`), `:106`에 SSR에서 실패하는 상대 경로 `fetch("/graphql")`, `:149-155`에 깨진 웹 경로 링크(`/guide/...`) 잔존 ② `fragments.md:116,124`에 삭제된 `onMount` 및 `<Show when={user}>` 잔존 ③ `pagination.md:226,240,373`에 Solid 1.x 1인자 `createEffect`·`onCleanup` 잔존 | 스킬 예제를 Solid 2.0 기준(`src/App.tsx`, `onSettled`, `<Show when={user()}>`, 2인자 `createEffect`), SSR 절대 URL 분기, 스킬 내부 상대 링크(`./*.md`)로 일괄 갱신 | - |
-| LOG-003 | Phase 0 | `Solid 2.0` / `solid-relay` | `filesystem-routing`(`src/routes`) 환경에서 `relay.config.json`에 `artifactDirectory` 없이 `src/routes/users.tsx`에 Relay 쿼리 작성 후 `vite` 실행 | `src/routes/__generated__/usersHelloQuery.graphql.ts`의 `export default`를 `filesystem-routing`이 `/__generated__/usersHelloQuery.graphql` 페이지 라우트로 오인해 `file-routes.d.ts`에 등록함 (`artifactDirectory: "./src/__generated__"`로 분리해 해소) | `filesystem-routing`과 병용 시 `artifactDirectory`를 `src/routes` 바깥으로 지정하도록 설정 가이드 보강 | - |
-| LOG-004 | Phase 0 | `NecrassRs` | `Accept: application/json`으로 검증 에러 쿼리(`{ unknownField }`) 전송 | 정상 응답(`200`)은 `content-type: application/json`이나, 검증 에러(`422`)에서는 `content-type: application/graphql-response+json` 반환 | 의도된 GraphQL-over-HTTP 동작인지 확인 및 클라이언트 파서 호환성 참고 기록 | - |
+| sr-001 | Phase 0 | `solid-relay` | `solid-project`에서 버전 지정 없이 `pnpm add relay-runtime` 및 `pnpm add -D relay-compiler @types/relay-runtime` 실행 | `relay-runtime`·`relay-compiler`가 `21.0.1`로 설치되어 `solid-relay` peer 범위(`^18.1.0 \|\| ^19 \|\| ^20`) 및 `@types/relay-runtime`(`20.1.1`)와 불일치 발생 (`^20.1.1`로 정렬해 해소, 치명적 실패는 아님) | `solid-relay`의 `relay-runtime` peer 범위 v21 호환성 확인 또는 Getting Started 설치 가이드에 호환 메이저 버전(`^20`) 명시 | - |
+| sr-002 | Phase 0 | `solid-relay` | `solid-relay` 스킬(`references/getting-started.md`, `fragments.md`, `pagination.md`)을 Solid 2.0(`@solidjs/vite-plugin` `start`+`ssr`) 기준으로 점검 | ① `getting-started.md:128`에 SolidStart 파일명 관례(`// src/app.tsx`), `:106`에 SSR에서 실패하는 상대 경로 `fetch("/graphql")`, `:149-155`에 깨진 웹 경로 링크(`/guide/...`) 잔존 ② `fragments.md:116,124`에 삭제된 `onMount` 및 `<Show when={user}>` 잔존 ③ `pagination.md:226,240,373`에 Solid 1.x 1인자 `createEffect`·`onCleanup` 잔존 | 스킬 예제를 Solid 2.0 기준(`src/App.tsx`, `onSettled`, `<Show when={user()}>`, 2인자 `createEffect`), SSR 절대 URL 분기, 스킬 내부 상대 링크(`./*.md`)로 일괄 갱신 | - |
+| s2-001 | Phase 0 | `Solid 2.0` / `solid-relay` | `filesystem-routing`(`src/routes`) 환경에서 `relay.config.json`에 `artifactDirectory` 없이 `src/routes/users.tsx`에 Relay 쿼리 작성 후 `vite` 실행 | `src/routes/__generated__/usersHelloQuery.graphql.ts`의 `export default`를 `filesystem-routing`이 `/__generated__/usersHelloQuery.graphql` 페이지 라우트로 오인해 `file-routes.d.ts`에 등록함 (`artifactDirectory: "./src/__generated__"`로 분리해 해소) | `filesystem-routing`과 병용 시 `artifactDirectory`를 `src/routes` 바깥으로 지정하도록 설정 가이드 보강 | - |
+| nr-001 | Phase 0 | `NecrassRs` | `Accept: application/json`으로 검증 에러 쿼리(`{ unknownField }`) 전송 | 정상 응답(`200`)은 `content-type: application/json`이나, 검증 에러(`422`)에서는 `content-type: application/graphql-response+json` 반환 | 의도된 GraphQL-over-HTTP 동작인지 확인 및 클라이언트 파서 호환성 참고 기록 | - |
