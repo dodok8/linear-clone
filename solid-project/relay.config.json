@@ -1,6 +1,7 @@
 {
   "src": "./src",
   "schema": "../backend/schema/schema.graphql",
+  "artifactDirectory": "./src/__generated__",
   "exclude": ["**/node_modules/**", "**/__generated__/**"],
   "language": "typescript",
   "eagerEsModules": true

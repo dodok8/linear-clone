@@ -1,6 +1,6 @@
 # NecrassRs starter
 
-This project serves GraphQL requests on POST and GET `/graphql` and the bundled GraphiQL page on GET `/graphiql`. Open the page at [http://127.0.0.1:4ㄴ000/graphiql](http://127.0.0.1:4000/graphiql).
+This project serves GraphQL requests on POST and GET `/graphql` and the bundled GraphiQL page on GET `/graphiql`. Open the page at [http://127.0.0.1:5000/graphiql](http://127.0.0.1:5000/graphiql).
 
 Run the server:
 
@@ -11,7 +11,7 @@ cargo run
 In another terminal, send a request:
 
 ```sh
-curl -sS http://127.0.0.1:4000/graphql \
+curl -sS http://127.0.0.1:5000/graphql \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/graphql-response+json' \
   --data '{"query":"{ hello(name: \"Sheri\") }"}'

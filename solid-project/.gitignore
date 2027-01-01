@@ -13,6 +13,10 @@ app.config.timestamp_*.js
 # dependencies
 /node_modules
 
+# Relay generated artifacts
+**/__generated__/*
+!**/__generated__/.gitkeep
+
 # IDEs and editors
 /.idea
 .project
