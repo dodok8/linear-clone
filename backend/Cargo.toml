@@ -8,6 +8,7 @@ axum = "0.8.9"
 necrassrs = "0.5.4"
 necrassrs-axum = "0.5.4"
 tokio = { version = "1.53.1", features = ["macros", "net", "rt-multi-thread"] }
+tower-http = { version = "0.6", features = ["cors"] }
 
 [build-dependencies]
 miette = "7.6.0"

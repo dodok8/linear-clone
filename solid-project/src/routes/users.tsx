@@ -1,7 +1,14 @@
 import { createSignal, Errored, Loading, Show, type ParentProps } from 'solid-js';
 import { graphql } from 'relay-runtime';
 import { createLazyLoadQuery } from 'solid-relay';
+import type { usersAuthEchoQuery } from '../__generated__/usersAuthEchoQuery.graphql';
 import type { usersHelloQuery } from '../__generated__/usersHelloQuery.graphql';
+
+const authEchoQuery = graphql`
+  query usersAuthEchoQuery {
+    authEcho
+  }
+`;
 
 const helloQuery = graphql`
   query usersHelloQuery($name: String!) {
@@ -21,6 +28,12 @@ function HelloGreeting(props: { name: string }) {
   );
 }
 
+function AuthEchoStatus() {
+  const data = createLazyLoadQuery<usersAuthEchoQuery>(authEchoQuery, {});
+
+  return <p data-testid="auth-echo">Auth: {data()?.authEcho}</p>;
+}
+
 // A layout route: pairing users.tsx with the users/ directory nests every
 // page inside it under this component.
 export default function UsersLayout(props: ParentProps) {
@@ -38,6 +51,18 @@ export default function UsersLayout(props: ParentProps) {
   return (
     <main>
       <h1>Users</h1>
+      <Errored
+        fallback={(error) => (
+          <p>
+            Auth check error:{' '}
+            {error() instanceof Error ? (error() as Error).message : String(error())}
+          </p>
+        )}
+      >
+        <Loading fallback={<p>Checking auth…</p>}>
+          <AuthEchoStatus />
+        </Loading>
+      </Errored>
       <section>
         <form onSubmit={handleSubmit}>
           <label>
