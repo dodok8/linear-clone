@@ -14,10 +14,10 @@
 
 ## Phase 0. 환경 및 초기 통합 스모크 테스트
 
-- [ ] Solid 2.0 + `@solidjs/vite-plugin` start mode + `solid-relay` PR #88 브랜치 빌드 및 Relay Compiler 파이프라인 연결
+- [x] Solid 2.0 + `@solidjs/vite-plugin` start mode + `solid-relay` PR #88 브랜치 빌드 및 Relay Compiler 파이프라인 연결
 - [ ] `necrassrs-axum` 서버 부팅, 인증 쿠키/헤더 전달, CORS, GraphiQL 동작 확인
 - [ ] SSR 서버-투-서버 fetch와 브라우저 fetch의 `Accept` 헤더(`application/graphql-response+json` vs `application/json`) 협상 일치 확인
-- [ ] Relay Compiler가 생성한 쿼리 문서가 Reed 파서/검증기(`ExecutionOptions` 기본값)를 무리 없이 통과하는지 확인
+- [x] Relay Compiler가 생성한 쿼리 문서가 Reed 파서/검증기(`ExecutionOptions` 기본값)를 무리 없이 통과하는지 확인
 
 ---
 
@@ -110,4 +110,6 @@
 
 | ID | Phase | 레이어 (`NecrassRs`/`Reed`/`solid-relay`/`Solid 2.0`) | 재현 조건 | 관측 동작 | 기대 동작 / 개선 제안 | 이슈 링크 |
 | --- | --- | --- | --- | --- | --- | --- |
-| - | - | - | - | - | - | - |
+| LOG-001 | Phase 0 | `solid-relay` | `solid-project`에서 버전 지정 없이 `pnpm add relay-runtime` 및 `pnpm add -D relay-compiler @types/relay-runtime` 실행 | `relay-runtime`·`relay-compiler`가 `21.0.1`로 설치되어 `solid-relay` peer 범위(`^18.1.0 \|\| ^19 \|\| ^20`) 및 `@types/relay-runtime`(`20.1.1`)와 불일치 발생 (`^20.1.1`로 정렬해 해소, 치명적 실패는 아님) | `solid-relay`의 `relay-runtime` peer 범위 v21 호환성 확인 또는 Getting Started 설치 가이드에 호환 메이저 버전(`^20`) 명시 | - |
+| LOG-002 | Phase 0 | `solid-relay` | `solid-relay` 스킬(`references/getting-started.md`, `fragments.md`, `pagination.md`)을 Solid 2.0(`@solidjs/vite-plugin` `start`+`ssr`) 기준으로 점검 | ① `getting-started.md:128`에 SolidStart 파일명 관례(`// src/app.tsx`), `:106`에 SSR에서 실패하는 상대 경로 `fetch("/graphql")`, `:149-155`에 깨진 웹 경로 링크(`/guide/...`) 잔존 ② `fragments.md:116,124`에 삭제된 `onMount` 및 `<Show when={user}>` 잔존 ③ `pagination.md:226,240,373`에 Solid 1.x 1인자 `createEffect`·`onCleanup` 잔존 | 스킬 예제를 Solid 2.0 기준(`src/App.tsx`, `onSettled`, `<Show when={user()}>`, 2인자 `createEffect`), SSR 절대 URL 분기, 스킬 내부 상대 링크(`./*.md`)로 일괄 갱신 | - |
+| LOG-003 | Phase 0 | `Solid 2.0` / `solid-relay` | `filesystem-routing`(`src/routes`) 환경에서 `relay.config.json`에 `artifactDirectory` 없이 `src/routes/users.tsx`에 Relay 쿼리 작성 후 `vite` 실행 | `src/routes/__generated__/usersHelloQuery.graphql.ts`의 `export default`를 `filesystem-routing`이 `/__generated__/usersHelloQuery.graphql` 페이지 라우트로 오인해 `file-routes.d.ts`에 등록함 (`artifactDirectory: "./src/__generated__"`로 분리해 해소) | `filesystem-routing`과 병용 시 `artifactDirectory`를 `src/routes` 바깥으로 지정하도록 설정 가이드 보강 | - |
