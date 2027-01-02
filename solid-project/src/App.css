@@ -37,12 +37,6 @@ main {
   pointer-events: none;
 }
 
-.increment {
-  font-size: 1rem;
-  padding: 0.5rem 1.5rem;
-  cursor: pointer;
-}
-
 main a {
   color: #1d5f91;
   font-weight: 600;
