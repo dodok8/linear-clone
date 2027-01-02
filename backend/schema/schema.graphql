@@ -1,4 +1,90 @@
+interface Node {
+  id: ID!
+}
+
+enum WorkspaceRole {
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+enum IssueStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELED
+}
+
+type PageInfo {
+  hasPreviousPage: Boolean!
+  hasNextPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+type User implements Node {
+  id: ID!
+  email: String!
+  name: String!
+  avatarUrl: String
+}
+
+type Workspace implements Node {
+  id: ID!
+  slug: String!
+  name: String!
+  issuePrefix: String!
+  projects: [Project!]!
+  labels: [Label!]!
+  issues(first: Int, after: String, last: Int, before: String): IssueConnection!
+  issue(number: Int!): Issue
+}
+
+type Project implements Node {
+  id: ID!
+  slug: String!
+  name: String!
+  description: String!
+  issues(first: Int, after: String, last: Int, before: String): IssueConnection!
+}
+
+type Label implements Node {
+  id: ID!
+  name: String!
+  color: String!
+}
+
+type Issue implements Node {
+  id: ID!
+  key: String!
+  number: Int!
+  title: String!
+  description: String!
+  status: IssueStatus!
+  priority: Int!
+  project: Project
+  assignee: User
+  creator: User!
+  labels: [Label!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type IssueEdge {
+  cursor: String!
+  node: Issue!
+}
+
+type IssueConnection {
+  edges: [IssueEdge!]!
+  pageInfo: PageInfo!
+}
+
 type Query {
-    hello(name: String!): String!
-    authEcho: String!
+  node(id: ID!): Node
+  nodes(ids: [ID!]!): [Node]!
+  viewer: User
+  workspaces: [Workspace!]!
+  workspace(slug: String!): Workspace
 }
