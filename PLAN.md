@@ -4,6 +4,7 @@
 
 - **검증 대상**: `NecrassRs` (workspace `0.5.4` 기준) + `solid-relay` PR #88 (Solid 2.0.0 지원)
 - **도메인**: 멀티테넌트 팀 이슈 트래커 (Workspace, Project, Issue, Timeline, Label, 실시간 보드)
+- **데이터베이스**: PostgreSQL (Podman 로컬 컨테이너 + `sqlx` 연결)
 - **핵심 목표**: 완성된 클론 앱 제작을 하면서 실제 GraphQL 프로덕트를 만들면서 **두 라이브러리의 결함, 설계 공백, DX 마찰을 의도적으로 드러내고 재현 가능한 근거로 기록**하는 것
 - **상태 표기**:
   - `[ ]` 미실행
@@ -24,7 +25,7 @@
 | Phase | 만들 Linear 기능·화면 | 핵심 백엔드/프론트 산출물 | 함께 검증되는 라이브러리 영역 |
 | --- | --- | --- | --- |
 | **Phase 0** (완료) | 환경 스모크 (`/users` 임시 폼) | Axum `5100` + CORS + Vite 프록시 + SSR 인증 전달 | 빌드, Relay Compiler, CORS, `Accept` 협상 |
-| **Phase 1** | 워크스페이스·프로젝트·이슈 목록/상세 MVP | SQLite(또는 인메모리 시드), `Node`/`Connection` 스키마, `/w/:slug/issues`, `/w/:slug/issues/:id` | `GlobalId`, 커서 페이지네이션, SSR/Hydration/Preload |
+| **Phase 1** | 워크스페이스·프로젝트·이슈 목록/상세 MVP | PostgreSQL(Podman) + `sqlx` 시드, `Node`/`Connection` 스키마, `/w/:slug/issues`, `/w/:slug/issues/:id` | `GlobalId`, 커서 페이지네이션, SSR/Hydration/Preload |
 | **Phase 2** | 멤버 권한 제어 + 이슈 생성/수정 모달 | `@requireWorkspaceMember`/`@hasRole`, `InputDirective`, `@oneOf` 조회, 부분 실패 UI | HTTP 294 Partial Success, 입력 검증·에러 매핑 |
 | **Phase 3** | 필터/검색, 칸반 보드, 댓글·타임라인 | 상태 변경·라벨·댓글 Mutation, 프로젝트별 이슈 보드, `TimelineItem` Union | 변수 변경 Pending, 낙관적 업데이트, DataLoader, Reed 한도 |
 | **Phase 4** | 실시간 보드·이슈 업데이트 | WS 또는 SSE Subscription 어댑터, `createSubscription`, 권한 회수 처리 | `necrassrs::subscribe`, 스트림 cleanup, 구독 에러 격리 |
@@ -48,6 +49,7 @@
 ## Phase 1. Relay 기본 계약 & Solid 2.0 SSR / Hydration
 
 ### 1.0 구현할 Linear 기능 (MVP 골격)
+- [ ] Podman 기반 로컬 PostgreSQL 구성(컨테이너/compose + 마이그레이션·시드) 및 백엔드 `sqlx` 커넥션 풀 연결
 - [ ] 임시 `/users` 스모크 화면을 정리하고 도메인 스키마(`Workspace`, `Project`, `Issue`, `User`, `Label`) 및 시드 데이터 저장소 구축
 - [ ] 워크스페이스 선택·사이드바 레이아웃(`/w/:slug`) 및 데모 로그인(쿠키 세션 전환) 구현
 - [ ] 이슈 목록 페이지(`/w/:slug/issues`): 커서 기반 앞/뒤 페이지네이션 UI 구현
