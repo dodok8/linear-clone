@@ -1020,9 +1020,7 @@ dependencies = [
 
 [[package]]
 name = "necrassrs"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "75cac083d18c9e85b191622560e998077018de69bc891c62685499229a95556b"
+version = "0.5.3"
 dependencies = [
  "futures-util",
  "reed-compiler",
@@ -1031,9 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "necrassrs-axum"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44340544de72bfab8826e9216ef2c3ae983ed58857535d5eef56a0fcf0434ace"
+version = "0.5.3"
 dependencies = [
  "axum",
  "necrassrs",
@@ -1044,9 +1040,7 @@ dependencies = [
 
 [[package]]
 name = "necrassrs-build"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eedcfe75b91ee08f99a91da6ecf9173475d3ea6f94369f33e6d04e9790c90022"
+version = "0.5.3"
 dependencies = [
  "miette",
  "proc-macro2",
@@ -1057,9 +1051,7 @@ dependencies = [
 
 [[package]]
 name = "necrassrs-http"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7bf6ced8c33855a0eef96ed76397d8f802fecc0e29795284c6ba1ddacfd510f"
+version = "0.5.3"
 dependencies = [
  "mime",
 ]
@@ -1362,9 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "reed-compiler"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34452c018f367adf3607372b252159cf2dba85feb53ce30e9c2abf1b0206f585"
+version = "0.5.3"
 dependencies = [
  "ahash",
  "ariadne",
@@ -1382,9 +1372,7 @@ dependencies = [
 
 [[package]]
 name = "reed-parser"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9148e288a2e23ef00b70530923e2b5c382f644c8b63eba34bbeb0eacf5f6db31"
+version = "0.5.3"
 dependencies = [
  "memchr",
  "rowan",
