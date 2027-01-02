@@ -49,7 +49,7 @@
 ## Phase 1. Relay 기본 계약 & Solid 2.0 SSR / Hydration
 
 ### 1.0 구현할 Linear 기능 (MVP 골격)
-- [ ] Podman 기반 로컬 PostgreSQL 구성(컨테이너/compose + 마이그레이션·시드) 및 백엔드 `sqlx` 커넥션 풀 연결
+- [x] Podman 기반 로컬 PostgreSQL 구성(컨테이너/compose + 마이그레이션·시드) 및 백엔드 `sqlx` 커넥션 풀 연결
 - [ ] 임시 `/users` 스모크 화면을 정리하고 도메인 스키마(`Workspace`, `Project`, `Issue`, `User`, `Label`) 및 시드 데이터 저장소 구축
 - [ ] 워크스페이스 선택·사이드바 레이아웃(`/w/:slug`) 및 데모 로그인(쿠키 세션 전환) 구현
 - [ ] 이슈 목록 페이지(`/w/:slug/issues`): 커서 기반 앞/뒤 페이지네이션 UI 구현
