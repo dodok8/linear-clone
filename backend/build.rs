@@ -1,5 +1,6 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo::rerun-if-changed=build.rs");
+    println!("cargo::rerun-if-changed=migrations");
     if let Err(error) = necrassrs_build::build("schema") {
         match error {
             necrassrs_build::BuildError::Codegen(error) => {
